@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>罗德岛干员养成规划 · Rhodes Planning Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="3" y="3" width="22" height="22" rx="5.5" stroke="currentColor" stroke-width="2" />
+            <path d="M9 19V9h5.2c2.2 0 3.6 1.2 3.6 3.1 0 1.4-.8 2.4-2.1 2.8L18.4 19h-2.5l-2.3-3.7h-2.3V19H9Zm2.3-5.6h2.7c1 0 1.6-.5 1.6-1.3s-.6-1.3-1.6-1.3h-2.7v2.6Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-eyebrow">RHODES ISLAND // LOGISTICS &amp; TRAINING</div>
+          <h1 class="brand-title">干员养成规划台</h1>
+        </div>
+      </div>
+
+      <div class="source-pills">
+        <div class="source-pill" id="account-pill">
+          <div class="source-pill-meta">
+            <span class="pill-dot" id="account-dot"></span>
+            <div class="pill-text-group">
+              <div class="pill-label">森空岛账号资料</div>
+              <div class="pill-value" id="account-text">未连接 · 点击登录森空岛</div>
+            </div>
+          </div>
+          <div class="source-actions">
+            <button class="btn btn-soft" id="btn-skland-login" type="button">登录森空岛</button>
+            <button class="btn btn-primary" id="btn-skland-sync" type="button">同步资料</button>
+          </div>
+        </div>
+
+        <div class="source-pill" id="inventory-pill">
+          <div class="source-pill-meta">
+            <span class="pill-dot" id="inventory-dot"></span>
+            <div class="pill-text-group">
+              <div class="pill-label">MAA 仓库库存</div>
+              <div class="pill-value" id="inventory-text">未导入（按 0 计算）</div>
+            </div>
+          </div>
+          <div class="source-actions">
+            <button class="btn btn-soft" id="btn-import-clipboard" type="button">读取剪贴板</button>
+            <button class="btn btn-soft" id="btn-choose-inventory" type="button">选择文件</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Rail: Operator Picker & Parameter Editor + Queue -->
+      <section class="left-column">
+        <!-- Card 1: Add / Edit Operator Goal -->
+        <div class="card editor-card">
+          <div class="card-header">
+            <div>
+              <div class="step-tag">STEP 01 · TARGET CONFIG</div>
+              <h2 class="card-title" id="editor-title">添加养成干员</h2>
+            </div>
+            <button class="btn btn-ghost hidden" id="btn-new-mode" type="button">取消编辑 / 新建</button>
+          </div>
+
+          <!-- Operator Searchable Picker -->
+          <div class="field-group">
+            <label class="field-label" for="op-search">选择已持有干员</label>
+            <div class="picker-wrap" id="picker-wrap">
+              <div class="picker-input-row">
+                <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none">
+                  <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <input id="op-search" type="text" autocomplete="off" placeholder="输入中文名、拼音、首字母、职业或 ID 搜索…" />
+                <button class="picker-toggle" id="picker-toggle" type="button" title="展开干员列表">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+                    <path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="picker-dropdown hidden" id="op-dropdown"></div>
+            </div>
+          </div>
+
+          <!-- Selected Operator Current Status Banner -->
+          <div class="operator-status-banner" id="op-current-banner">
+            <div class="op-avatar-chip" id="op-rarity-chip">--</div>
+            <div class="op-status-info">
+              <div class="op-status-name-row">
+                <span class="op-status-name" id="op-current-name">请先加载森空岛账号</span>
+                <span class="op-prof-badge hidden" id="op-prof-badge"></span>
+              </div>
+              <div class="op-status-sub" id="op-current-detail">加载账号后可自动读取当前精英、等级、技能与专精进度</div>
+            </div>
+          </div>
+
+          <!-- Target Phase / Level / Skill -->
+          <div class="params-grid">
+            <div class="param-block">
+              <div class="field-label">目标精英阶段</div>
+              <div class="segmented" id="phase-segmented">
+                <button type="button" class="seg-btn" data-phase="0">精 0</button>
+                <button type="button" class="seg-btn" data-phase="1">精 1</button>
+                <button type="button" class="seg-btn active" data-phase="2">精 2</button>
+              </div>
+            </div>
+
+            <div class="param-block">
+              <div class="field-label-row">
+                <label class="field-label" for="target-level">目标等级</label>
+                <button type="button" class="mini-link" id="btn-max-level">满级</button>
+              </div>
+              <div class="level-input-wrap">
+                <input id="target-level" type="number" min="1" max="90" value="90" />
+                <span class="level-cap" id="level-cap">/ 90</span>
+              </div>
+            </div>
+
+            <div class="param-block">
+              <div class="field-label-row">
+                <label class="field-label" for="target-skill">通用技能等级</label>
+                <button type="button" class="mini-link" id="btn-max-skill">7级</button>
+              </div>
+              <select id="target-skill" class="clean-select">
+                <option value="1">Lv.1</option>
+                <option value="2">Lv.2</option>
+                <option value="3">Lv.3</option>
+                <option value="4">Lv.4</option>
+                <option value="5">Lv.5</option>
+                <option value="6">Lv.6</option>
+                <option value="7" selected>Lv.7</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Skill Masteries -->
+          <div class="field-group mastery-section">
+            <div class="field-label-row">
+              <span class="field-label">技能专精目标</span>
+              <span class="field-hint" id="mastery-hint">精 2 且通用技能 7 级后可设置专精 1–3</span>
+            </div>
+            <div class="mastery-cards" id="mastery-cards"></div>
+          </div>
+
+          <div class="editor-actions">
+            <div class="error-inline hidden" id="editor-error"></div>
+            <button class="btn btn-primary btn-block" id="btn-save-plan" type="button">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span id="btn-save-label">加入养成清单</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Multi-Operator Plan Queue -->
+        <div class="card queue-card">
+          <div class="card-header">
+            <div>
+              <div class="step-tag">STEP 02 · TRAINING QUEUE</div>
+              <h2 class="card-title">待养成干员清单 <span class="count-pill" id="queue-count">0</span></h2>
+            </div>
+            <button class="btn btn-ghost danger-text hidden" id="btn-clear-queue" type="button">清空清单</button>
+          </div>
+
+          <div class="queue-list" id="queue-list">
+            <div class="empty-state compact">
+              <div class="empty-title">清单还是空的</div>
+              <div class="empty-desc">在上方选好干员和目标练度后点击“加入养成清单”，可连续添加多名干员统一汇总。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Main Stage: Summary Metrics, Battle Records Plan & Materials Table -->
+      <section class="right-column">
+        <!-- Metrics Row -->
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <div class="metric-label">规划干员数</div>
+            <div class="metric-value" id="metric-operators">0</div>
+            <div class="metric-sub" id="metric-operators-sub">等待添加目标</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">所需材料种类</div>
+            <div class="metric-value" id="metric-kinds">—</div>
+            <div class="metric-sub" id="metric-kinds-sub">合并去重统计</div>
+          </div>
+          <div class="metric-card accent-soft">
+            <div class="metric-label">仍缺材料项</div>
+            <div class="metric-value accent-num" id="metric-shortage">—</div>
+            <div class="metric-sub" id="metric-shortage-sub">已扣减 MAA 库存</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">经验值缺口</div>
+            <div class="metric-value" id="metric-exp-gap">—</div>
+            <div class="metric-sub" id="metric-exp-sub">作战记录可互相折算</div>
+          </div>
+        </div>
+
+        <!-- Battle Record Conversion Card (Only visible when EXP needed) -->
+        <div class="card exp-card hidden" id="exp-card">
+          <div class="exp-card-head">
+            <div>
+              <div class="step-tag">EXP CONVERSION</div>
+              <h3 class="exp-card-title">作战记录汇总与缺口建议</h3>
+            </div>
+            <div class="exp-numbers" id="exp-numbers"></div>
+          </div>
+          <div class="exp-progress-track">
+            <div class="exp-progress-fill" id="exp-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="exp-recommendation" id="exp-recommendation"></div>
+        </div>
+
+        <!-- Materials Table Card -->
+        <div class="card results-card">
+          <div class="results-toolbar">
+            <div>
+              <div class="step-tag">STEP 03 · MATERIAL SUMMARY</div>
+              <h2 class="card-title">全队材料需求与缺口</h2>
+              <p class="card-subtitle">自动抵扣库存并展开严格降阶配方；基础材料充足、只差合成的高阶材料会列在“待合成”中。</p>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="filter-tabs" id="filter-tabs">
+                <button type="button" class="filter-tab active" data-filter="all">全部 <span id="tab-count-all">0</span></button>
+                <button type="button" class="filter-tab" data-filter="missing">仅看还缺 <span id="tab-count-missing">0</span></button>
+                <button type="button" class="filter-tab" data-filter="ready">已备齐 <span id="tab-count-ready">0</span></button>
+                <button type="button" class="filter-tab" data-filter="synthesis">待合成 <span id="tab-count-synthesis">0</span></button>
+              </div>
+              <button class="btn btn-primary" id="btn-recalc" type="button">重新计算</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="table-wrap">
+            <table class="materials-table">
+              <thead>
+                <tr>
+                  <th class="col-name">材料 / 资源</th>
+                  <th class="col-num">总需求</th>
+                  <th class="col-num">仓库已有</th>
+                  <th class="col-num">还缺</th>
+                  <th class="col-progress" id="progress-heading">备齐进度</th>
+                </tr>
+              </thead>
+              <tbody id="materials-tbody">
+                <tr>
+                  <td colspan="5">
+                    <div class="empty-state">
+                      <div class="empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                          <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                          <path d="M4 7.5 12 12l8-4.5M12 12v9" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                        </svg>
+                      </div>
+                      <div class="empty-title">添加干员目标后将自动汇总材料缺口</div>
+                      <div class="empty-desc">同一份 MAA 仓库库存只会在总需求中扣减一次，不用担心重复扣除。</div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Strip -->
+    <footer class="statusbar">
+      <div class="status-text" id="status-text">就绪 · 所有账号数据与仓库清单均仅在本机处理</div>
+      <div class="status-meta">首次需登录森空岛 · 账号资料与仓库仅保存在本机</div>
+    </footer>
+  </div>
+
+  <dialog id="role-dialog" class="role-dialog">
+    <form method="dialog">
+      <div class="role-dialog-eyebrow">SKLAND ACCOUNT</div>
+      <h2>选择要同步的游戏角色</h2>
+      <p>当前登录账号绑定了多个角色，请选择要用于养成规划的角色。</p>
+      <div id="role-options" class="role-options"></div>
+      <button class="btn btn-soft role-cancel" id="role-cancel" type="button">取消</button>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
