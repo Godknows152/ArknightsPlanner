@@ -244,6 +244,19 @@ def resolve_synthesis_requirements(
         if count <= 0:
             return
         recipe = game.synthesis_recipes.get(item_id)
+        # Double chips have a special crafting recipe that is not included in
+        # the generic recipe table: 2 matching chip packs + 1 chip catalyst.
+        if recipe is None and game.item_name(item_id).endswith("双芯片"):
+            try:
+                chip_pack_id = str(int(item_id) - 1)
+            except ValueError:
+                chip_pack_id = ""
+            if game.item_name(chip_pack_id).endswith("芯片组") and "32001" in game.items:
+                recipe = {
+                    "output_count": 1,
+                    "inputs": [{"id": chip_pack_id, "count": 2}, {"id": "32001", "count": 1}],
+                    "gold_cost": 0,
+                }
         # Same-rarity profession-chip conversions are reciprocal; keep them as
         # direct material requirements instead of recursively converting them.
         can_expand = recipe is not None and all(
